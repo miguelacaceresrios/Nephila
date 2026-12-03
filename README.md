@@ -1,1 +1,94 @@
-# Nephila
+# Lepisma
+ 
+> El bicho que vive dentro de tus docs.
+ 
+**Lepisma** es una app de escritorio hecha para **una sola cosa**: arreglar y editar archivos `README.md` de forma cómoda. No es un editor de Markdown genérico ni un IDE. Abre tus READMEs, te muestra qué está roto y te deja dejarlos limpios sin pelearte con la vista previa.
+ 
+La interfaz se inspira en el menú de canales de la Wii: cada repositorio es un **canal** dentro de una cuadrícula. Entras a un canal y estás editando su README.
+ 
+> **Estado:** en diseño. Todavía no hay nada funcional; este documento describe lo que se va a construir.
+ 
+---
+ 
+## Contenido
+ 
+- [Por qué](#por-qué)
+- [Cómo funciona](#cómo-funciona)
+- [Funciones planeadas](#funciones-planeadas)
+- [Qué no es](#qué-no-es)
+- [Stack](#stack)
+- [Roadmap](#roadmap)
+- [Licencia](#licencia)
+ 
+---
+ 
+## Por qué
+ 
+Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas que ya no existen, una tabla de contenido que nadie actualiza, títulos que saltan de `#` a `###` y bloques de código sin lenguaje. Arreglar eso a mano, repo por repo, es tedioso. Lepisma junta todos tus READMEs en un mismo lugar y te deja revisarlos y corregirlos rápido.
+ 
+## Cómo funciona
+ 
+1. **Menú de canales.** Eliges una o varias carpetas raíz y Lepisma busca los repos que tienen `README.md`. Cada uno aparece como un tile en la cuadrícula, con el nombre del repo y una vista en miniatura del README. Los tiles vacíos completan la grilla, igual que en la Wii.
+2. **Entrar al canal.** Al hacer clic en un tile se abre el editor: el Markdown a la izquierda y la vista previa a la derecha, renderizada lo más parecido posible a como la muestra GitHub.
+3. **Revisión.** Un panel lateral lista los problemas que se detectaron. Para cada uno puedes saltar a la línea donde está o aplicar el arreglo automático.
+4. **Guardar.** Antes de escribir al disco ves un diff de los cambios. Lepisma no toca nada sin que lo confirmes.
+ 
+## Funciones planeadas
+ 
+### Navegación
+- Cuadrícula de canales con paginación lateral (las flechas de la Wii)
+- Escaneo de carpetas raíz configurables
+- Indicador por tile de cuántos problemas tiene ese README
+- Búsqueda y filtro de canales
+ 
+### Editor
+- Vista dividida: editor y vista previa con scroll sincronizado
+- Vista previa en GitHub Flavored Markdown: tablas, task lists, alertas (`> [!NOTE]`), footnotes, bloques de código con resaltado
+- Las imágenes y links relativos se resuelven contra la carpeta del repo
+ 
+### Revisión y arreglos
+| Problema | Detecta | Arreglo automático |
+|---|---|---|
+| Links internos (anclas) rotos | ✓ | Sugerencia de ancla más cercana |
+| Rutas relativas a archivos o imágenes inexistentes | ✓ | — |
+| Saltos en la jerarquía de títulos (`#` → `###`) | ✓ | ✓ |
+| Tabla de contenido desactualizada | ✓ | ✓ (regenerar) |
+| Bloques de código sin lenguaje | ✓ | Sugerencia |
+| Espacios al final de línea / saltos de línea inconsistentes | ✓ | ✓ |
+| Imágenes sin texto alternativo | ✓ | — |
+| Links externos caídos | Opcional (requiere red) | — |
+ 
+### Bloques
+- Insertar secciones comunes: instalación, uso, contribuir, licencia
+- Generador de tabla de contenido
+- Plantillas propias guardadas por el usuario
+ 
+## Qué no es
+ 
+- No es un editor de Markdown de propósito general. Solo abre archivos `README.md`.
+- No hace commits ni push. Para eso está [Apus](#).
+- No sube nada a ningún servicio. Todo pasa en local.
+ 
+## Stack
+ 
+Por definir.
+ 
+## Roadmap
+ 
+- [ ] Definir el stack
+- [ ] Escaneo de carpetas y modelo de "canal"
+- [ ] Cuadrícula de canales (UI tipo Wii)
+- [ ] Editor con vista previa GFM
+- [ ] Motor de revisión: primeras reglas (títulos, anclas, TOC)
+- [ ] Diff antes de guardar
+- [ ] Arreglos automáticos
+- [ ] Bloques y plantillas
+- [ ] Empaquetado y primer release
+ 
+## Licencia
+ 
+Por definir.
+
+
+
+ 
