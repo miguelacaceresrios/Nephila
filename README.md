@@ -96,9 +96,9 @@ Las carpetas donde se buscan repos se configuran en `~/.nephila/config.json` (`{
 - [x] Escaneo de carpetas y modelo de "canal"
 - [x] Cuadrícula de canales (UI tipo Wii)
 - [x] Editor con vista previa GFM
-- [ ] Motor de revisión: primeras reglas (títulos, anclas, TOC)
+- [x] Motor de revisión: primeras reglas (títulos, anclas, TOC)
 - [x] Diff antes de guardar
-- [ ] Arreglos automáticos
+- [x] Arreglos automáticos
 - [ ] Bloques y plantillas
 - [ ] Empaquetado y primer release
  

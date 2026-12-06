@@ -81,6 +81,13 @@
               <div class="repo">
                 <Thumbnail repo={slot.repo} />
                 <span class="name">{slot.repo.name}</span>
+                {#if slot.repo.issues > 0}
+                  <span
+                    class="fold {slot.repo.worst}"
+                    title="{slot.repo.issues} {slot.repo.issues === 1 ? 'problema' : 'problemas'}"
+                    ><b>{slot.repo.issues}</b></span
+                  >
+                {/if}
               </div>
             </Tile>
           {:else}
@@ -168,7 +175,35 @@
     white-space: nowrap;
   }
 
-  /* Flechas laterales */
+  /* Esquina doblada con el número de problemas (regla 5: nada de badges). */
+  .fold {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22%;
+    aspect-ratio: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    background: #8fb0c9;
+  }
+
+  .fold.warning {
+    background: var(--gold);
+  }
+
+  .fold.error {
+    background: #d9534f;
+  }
+
+  .fold b {
+    position: absolute;
+    top: 9%;
+    right: 9%;
+    color: #fff;
+    font-size: clamp(10px, 0.95vw, 15px);
+    font-weight: 800;
+  }
+
+    /* Flechas laterales */
   .arrow {
     position: absolute;
     top: 50%;

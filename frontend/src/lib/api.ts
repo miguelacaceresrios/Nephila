@@ -3,6 +3,25 @@ export interface Repo {
   path: string;
   readme?: string;
   modified?: number; // última modificación del README (ms)
+  issues: number; // problemas que encontró la revisión
+  worst?: Severity;
+}
+
+export type Severity = "error" | "warning" | "info";
+
+// Offsets en bytes UTF-8 sobre el texto revisado (ver lib/lint.ts).
+export interface Edit {
+  from: number;
+  to: number;
+  insert: string;
+}
+
+export interface Issue {
+  rule: string;
+  severity: Severity;
+  line: number;
+  message: string;
+  fix?: { label: string; edits: Edit[] };
 }
 
 export interface Channels {
@@ -69,3 +88,5 @@ export const saveReadme = async (repo: string, markdown: string, expected: numbe
 
 export const repoFileURL = (repo: string, file: string) =>
   `/api/repo-file?repo=${encodeURIComponent(repo)}&file=${encodeURIComponent(file)}`;
+
+export const lintMarkdown = (repo: string, markdown: string) => post<Issue[]>("/api/lint", { repo, markdown });

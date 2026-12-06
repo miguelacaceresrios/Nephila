@@ -80,7 +80,12 @@
   }
 
   onMount(() => {
-    update(true);
+    update(true).then(() => {
+      // Solo en desarrollo: ?editar=<ruta del repo> abre el editor directo
+      // (sirve para capturas y pruebas sin clics).
+      const path = import.meta.env.DEV && new URLSearchParams(location.search).get("editar");
+      if (path) view = { kind: "editor", path };
+    });
     const id = setInterval(() => {
       if (document.visibilityState === "visible") update(false);
     }, 3000);

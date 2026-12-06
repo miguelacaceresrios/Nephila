@@ -65,6 +65,20 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]string{"html": html})
 	})
 
+	// Revisa el texto del editor. Con el repo se revisan además las rutas
+	// relativas contra sus archivos.
+	mux.HandleFunc("POST /api/lint", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Repo, Markdown string }
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		repoPath := ""
+		if repo, ok := index.get(body.Repo); ok {
+			repoPath = repo.Path
+		}
+		writeJSON(w, lintMarkdown([]byte(body.Markdown), repoPath))
+	})
+
 	// Guarda el README. El frontend solo lo llama después de que el usuario
 	// aprobó el diff (regla 3). "expected" es la fecha de modificación que
 	// tenía el archivo al abrirlo: si no coincide, 409 y no se escribe nada.

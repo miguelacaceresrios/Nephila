@@ -14,6 +14,8 @@ type Repo struct {
 	Path     string `json:"path"`
 	Readme   string `json:"readme,omitempty"`   // ruta del README.md; vacía si no tiene
 	Modified int64  `json:"modified,omitempty"` // última modificación del README (ms Unix)
+	Issues   int    `json:"issues"`             // problemas que encontró la revisión
+	Worst    string `json:"worst,omitempty"`    // la severidad más alta entre ellos
 }
 
 // readmeOf completa Readme y Modified leyendo la raíz del repo.
@@ -24,6 +26,7 @@ func readmeOf(r Repo, entries []os.DirEntry) Repo {
 		if fi, err := os.Stat(path); err == nil {
 			r.Modified = fi.ModTime().UnixMilli()
 		}
+		r.Issues, r.Worst = lintSummary(r)
 	}
 	return r
 }

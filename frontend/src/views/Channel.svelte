@@ -14,6 +14,11 @@
     <header>
       <h1>{repo.name}</h1>
       <span title={repo.readme}>{repo.path}</span>
+      {#if repo.issues > 0}
+        <span class="issues {repo.worst}">
+          {repo.issues} {repo.issues === 1 ? "problema" : "problemas"} · se ven al editar
+        </span>
+      {/if}
     </header>
     <div class="scroll">
       <ReadmePreview {repo} />
@@ -66,6 +71,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  header .issues {
+    margin-left: auto;
+    flex: none;
+    font-weight: 700;
+    color: #5b7a93;
+  }
+
+  header .issues.warning {
+    color: #a87a10;
+  }
+
+  header .issues.error {
+    color: #c0392b;
   }
 
   .scroll {

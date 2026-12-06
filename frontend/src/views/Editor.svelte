@@ -6,9 +6,20 @@
   import { Prec } from "@codemirror/state";
   import { markdown } from "@codemirror/lang-markdown";
   import { languages } from "@codemirror/language-data";
-  import { ApiError, fetchReadmeSource, renderMarkdown, saveReadme, type Repo } from "../lib/api";
+  import { setDiagnostics } from "@codemirror/lint";
+  import {
+    ApiError,
+    fetchReadmeSource,
+    lintMarkdown,
+    renderMarkdown,
+    saveReadme,
+    type Issue,
+    type Repo,
+  } from "../lib/api";
+  import { applyFixes, goToLine, toDiagnostics } from "../lib/lint";
+  import IssuePanel from "../components/IssuePanel.svelte";
   import { buildReadme, forgetReadme } from "../lib/readme";
-  import { editorTheme } from "../lib/editor";
+  import { editorTheme, markdownHighlight } from "../lib/editor";
   import DiffDialog from "../components/DiffDialog.svelte";
 
   let {
@@ -33,6 +44,11 @@
   let saving = $state(false);
   let saveError = $state("");
   let confirmLeave = $state(false);
+
+  // Resultado de la última revisión y el texto exacto sobre el que se hizo
+  // (los arreglos solo valen para ese texto).
+  let issues = $state<Issue[]>([]);
+  let linted = "";
 
   let editorHost: HTMLElement;
   let previewHost: HTMLElement;
@@ -78,13 +94,30 @@
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const mine = ++seq;
+      const snapshot = text;
       try {
-        const html = await renderMarkdown(text);
-        if (mine === seq) showPreview(html);
+        const [html, found] = await Promise.all([renderMarkdown(snapshot), lintMarkdown(repo.path, snapshot)]);
+        if (mine !== seq) return;
+        showPreview(html);
+        showIssues(snapshot, found);
       } catch {
-        // si falla un render se queda el anterior; el siguiente cambio reintenta
+        // si falla, se queda lo anterior; el siguiente cambio reintenta
       }
     }, 150);
+  }
+
+  // ---- Revisión ----
+
+  function showIssues(snapshot: string, found: Issue[]) {
+    if (!view || view.state.doc.toString() !== snapshot) return;
+    linted = snapshot;
+    issues = found;
+    view.dispatch(setDiagnostics(view.state, toDiagnostics(view, snapshot, found)));
+  }
+
+  function fix(list: Issue[]) {
+    if (view && !applyFixes(view, linted, list)) schedulePreview();
+    view?.focus();
   }
 
   // El scroll del editor arrastra al de la vista previa, en proporción.
@@ -136,6 +169,7 @@
         Prec.high(keymap.of([{ key: "Mod-s", preventDefault: true, run: () => (openDiff(), true) }])),
         basicSetup,
         markdown({ codeLanguages: languages }),
+        Prec.high(markdownHighlight),
         EditorView.lineWrapping,
         editorTheme,
         EditorView.updateListener.of((u) => {
@@ -187,7 +221,15 @@
   {/if}
 
   <div class="panes" class:hidden={status === "error"}>
-    <div class="pane editor" bind:this={editorHost}></div>
+    <div class="pane left">
+      <div class="editor" bind:this={editorHost}></div>
+      <IssuePanel
+        {issues}
+        onGo={(line) => view && goToLine(view, line)}
+        onFix={(issue) => fix([issue])}
+        onFixAll={() => fix(issues)}
+      />
+    </div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="pane preview" bind:this={previewScroll} onclick={previewClick}>
       <article class="markdown-body" bind:this={previewHost}></article>
@@ -296,6 +338,19 @@
     border-radius: var(--radius);
     background: #fff;
     overflow: hidden;
+  }
+
+  .left {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .left :global(.panel) {
+    max-height: 34vh;
+  }
+
+  .editor {
+    min-height: 0;
   }
 
   .editor :global(.cm-editor) {

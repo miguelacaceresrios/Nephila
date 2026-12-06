@@ -47,10 +47,14 @@ Estas no se negocian sin una decisión explícita en este archivo.
 | 2026-12-06 | Frontend ↔ Go por HTTP en proceso (handler de Wails bajo `/api/`), igual que Apus: sin bindings generados ni CLI `wails3` |
 | 2026-12-06 | Vista previa: Go renderiza (goldmark + GFM, footnotes, emoji, alertas, chroma) y sanitiza con bluemonday; el frontend usa `github-markdown-css`. Anclas con el algoritmo de github-slugger |
 | 2026-12-06 | Las imágenes externas (badges, URLs) **no se cargan** en la vista previa (regla 2): quedan como un recuadro con su texto alternativo. Las locales se sirven solo si son imágenes y están dentro del repo |
-| 2026-12-06 | Editor: CodeMirror 6 + vista previa en vivo (render en Go). Guardar abre un diff (`@codemirror/merge`) y solo escribe al confirmar. Si el archivo cambió en disco desde que se abrió, no se guarda (409). Se respetan BOM y saltos `
+| 2026-12-06 | Editor: CodeMirror 6 + vista previa en vivo (render en Go). Guardar abre un diff (`@codemirror/merge`) y solo escribe al confirmar. Si el archivo cambió en disco desde que se abrió, no se guarda (409). Se respetan BOM y saltos `
+
 ` del original; se escribe en un temporal y se renombra |
 | 2026-12-06 | Actualización automática: cada 3 s se revisan los README conocidos (`/api/stamps`) y al volver a la ventana se escanea todo |
 | 2026-12-06 | Ícono: telaraña blanca sobre cuadrado dorado con la araña al centro (`tools/icongen`, `assets/nephila.svg`) |
+| 2026-12-06 | Motor de revisión en Go sobre el mismo AST de la vista previa. Reglas v1: `titulos-saltos`, `ancla-rota` (con sugerencia), `archivo-inexistente`, `toc-desactualizada` (regenera respetando marcador y numeración), `codigo-sin-lenguaje`, `imagen-sin-alt`, `espacios-finales` (respeta el salto forzado de 2 espacios), `salto-final`. Los arreglos son ediciones en bytes sobre el texto revisado y solo se aplican si el editor no cambió desde la revisión |
+| 2026-12-06 | Las rutas que salen del repo (`../../releases`, `../../issues`) se tratan como rutas web de GitHub y no se revisan |
+| 2026-12-06 | Problemas por canal: esquina doblada con el número, de color según la severidad más alta (regla 5) |
 
 ## Propuestas en discusión
 
@@ -152,6 +156,8 @@ Merge por secciones: se emparejan los títulos existentes con las secciones de l
 - [ ] ¿Cómo elige el usuario el idioma al crear desde plantilla? (por defecto, por repo, o ambos archivos)
 - [ ] ¿Opción en Ajustes para cargar imágenes externas en la vista previa? (sería una segunda excepción a la regla 2)
 - [ ] Enlaces relativos a otros archivos del repo en la vista previa: hoy no hacen nada
+- [ ] Links externos caídos (regla opcional con red, excepción de la regla 2)
+- [ ] ¿Las sugerencias (severidad info) cuentan en la esquina del tile, o solo errores y avisos?
 - [ ] Scroll sincronizado del editor: hoy es proporcional y solo del editor a la vista previa
 - [ ] ¿Soporte multi-idioma (`README.md` + `README.es.md`)?
 - [ ] Alcance exacto de la v1
