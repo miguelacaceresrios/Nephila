@@ -70,17 +70,34 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
 - No sube nada a ningún servicio. Todo pasa en local.
  
 ## Stack
- 
-Por definir.
+
+- **Go + [Wails v3](https://v3.wails.io/)**: ventana nativa (WebView2 en Windows), escaneo de repos, plantillas y motor de revisión.
+- **Svelte 5 + TypeScript + Vite** para la interfaz.
+
+### Desarrollo
+
+```sh
+# compilar todo (en Windows sin make: scripts/build.ps1)
+make build
+
+# desarrollar la interfaz con recarga en caliente
+go run . -serve            # API en 127.0.0.1:34115
+cd frontend && npm run dev # http://localhost:5173
+
+# pruebas
+make test
+```
+
+Las carpetas donde se buscan repos se configuran en `~/.nephila/config.json` (`{"roots": ["C:/ruta"]}`). Sin ese archivo se usa el Escritorio.
  
 ## Roadmap
  
-- [ ] Definir el stack
-- [ ] Escaneo de carpetas y modelo de "canal"
-- [ ] Cuadrícula de canales (UI tipo Wii)
-- [ ] Editor con vista previa GFM
+- [x] Definir el stack
+- [x] Escaneo de carpetas y modelo de "canal"
+- [x] Cuadrícula de canales (UI tipo Wii)
+- [x] Editor con vista previa GFM
 - [ ] Motor de revisión: primeras reglas (títulos, anclas, TOC)
-- [ ] Diff antes de guardar
+- [x] Diff antes de guardar
 - [ ] Arreglos automáticos
 - [ ] Bloques y plantillas
 - [ ] Empaquetado y primer release
