@@ -1,0 +1,87 @@
+:root {
+  --bg: #e9ebee;
+  --stripe: #e3e5e9;
+  --ink: #4d545c;
+  --ink-soft: #8b9198;
+  --tile: #ffffff;
+  --tile-empty: #dfe2e6;
+  --tile-border: #c4cad0;
+  --accent: #34b6e4;
+  --accent-glow: rgba(52, 182, 228, 0.35);
+  --gold: #c9971c; /* el hilo dorado de Nephila */
+  --bar: #f3f4f6;
+  --bar-shade: #d9dde2;
+  --radius: 14px;
+
+  font-family: "Nunito Variable", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Las rayas horizontales finas del fondo. */
+body {
+  background: repeating-linear-gradient(to bottom, var(--bg) 0 3px, var(--stripe) 3px 4px);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Botón rectangular de las pantallas de canal (no pastilla: regla 5). */
+.big-button {
+  min-width: 220px;
+  height: 64px;
+  padding: 0 28px;
+  border: 3px solid var(--tile-border);
+  border-radius: 12px;
+  background: linear-gradient(#ffffff, #eef0f2);
+  font-size: 22px;
+  font-weight: 700;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.big-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  transform: scale(1.03);
+}
+
+.big-button:disabled {
+  opacity: 0.45;
+}
+
+/* Recuadro en lugar de una imagen externa (rectángulo, no pastilla). */
+.markdown-body .external-image {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px dashed #b8bec5;
+  border-radius: 4px;
+  background: #f6f7f8;
+  color: #6a7178;
+  font-size: 12px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

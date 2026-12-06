@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Mismo dibujo que tools/icongen: si se cambia uno, cambiar el otro. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8B83E"/>
+      <stop offset="1" stop-color="#B08010"/>
+    </linearGradient>
+  </defs>
+  <rect x="10.24" y="10.24" width="235.52" height="235.52" rx="56.32" fill="url(#g)"/>
+  <path d="M128 128L128.0 33.3 M128 128L195.0 61.0 M128 128L222.7 128.0 M128 128L195.0 195.0 M128 128L128.0 222.7 M128 128L61.0 195.0 M128 128L33.3 128.0 M128 128L61.0 61.0 M128.0 92.2L153.3 102.7L163.8 128.0L153.3 153.3L128.0 163.8L102.7 153.3L92.2 128.0L102.7 102.7ZM128.0 64.0L173.3 82.7L192.0 128.0L173.3 173.3L128.0 192.0L82.7 173.3L64.0 128.0L82.7 82.7ZM128.0 35.8L193.2 62.8L220.2 128.0L193.2 193.2L128.0 220.2L62.8 193.2L35.8 128.0L62.8 62.8Z" fill="none" stroke="#fff" stroke-width="9.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="15.9" fill="#3A2A0E"/>
+</svg>
