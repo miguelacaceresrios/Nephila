@@ -113,6 +113,8 @@
 {#if view.kind === "menu"}
   <Menu
     channels={withReadme}
+    missing={withoutReadme.length}
+    onRoots={() => update(true)}
     onTemplates={() => (view = { kind: "templates" })}
     onChannel={edit}
   />

@@ -1,7 +1,7 @@
-// icongen dibuja el ícono de Nephila: una telaraña blanca sobre un cuadrado
-// dorado de esquinas redondeadas, con la araña al centro. Se dibuja por
+// icongen dibuja el ícono de Nephila: un canal de la app con un README dentro
+// (título y líneas) y, abajo, la curva celeste de la barra. Se dibuja por
 // geometría (sin SVG ni dependencias), cada tamaño por separado: a 16 px los
-// hilos se engrosan y sobra un anillo, en vez de achicar un PNG grande.
+// trazos se engrosan y sobra una línea, en vez de achicar un PNG grande.
 //
 //	go run ./tools/icongen   # assets/nephila.ico y assets/nephila.png
 //
@@ -22,11 +22,13 @@ import (
 
 type pt struct{ x, y float64 }
 
+// Los colores de frontend/src/app.css.
 var (
-	goldLight = [3]float64{0xE8, 0xB8, 0x3E}
-	goldDark  = [3]float64{0xB0, 0x80, 0x10}
-	silk      = [3]float64{0xFF, 0xFF, 0xFF}
-	spider    = [3]float64{0x3A, 0x2A, 0x0E}
+	accent     = [3]float64{0x34, 0xB6, 0xE4}
+	accentDark = [3]float64{0x1F, 0x93, 0xC4}
+	paper      = [3]float64{0xFF, 0xFF, 0xFF}
+	ink        = [3]float64{0x4D, 0x54, 0x5C}
+	line       = [3]float64{0xC4, 0xCA, 0xD0}
 )
 
 func main() {
@@ -47,14 +49,7 @@ func draw(size int) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
 	px := 1 / float64(size)
 
-	// Grosor del hilo: proporcional, pero nunca menos de ~1,1 píxeles.
-	w := math.Max(0.036, 1.1*px)
-	rings := []float64{0.14, 0.25, 0.36}
-	if size <= 24 {
-		rings = []float64{0.19, 0.36}
-	}
-	const spokeR = 0.37
-	dotR := math.Max(0.062, 1.6*px)
+	small := size <= 24
 
 	for y := 0; y < size; y++ {
 		for x := 0; x < size; x++ {
@@ -62,7 +57,7 @@ func draw(size int) *image.NRGBA {
 			for sy := 0; sy < ss; sy++ {
 				for sx := 0; sx < ss; sx++ {
 					p := pt{(float64(x) + (float64(sx)+0.5)/ss) * px, (float64(y) + (float64(sy)+0.5)/ss) * px}
-					c, in := sample(p, w, rings, spokeR, dotR)
+					c, in := sample(p, px, small)
 					if !in {
 						continue
 					}
@@ -82,39 +77,39 @@ func draw(size int) *image.NRGBA {
 }
 
 // sample devuelve el color en p y si p cae dentro del ícono.
-func sample(p pt, w float64, rings []float64, spokeR, dotR float64) ([3]float64, bool) {
-	if roundedRect(p, 0.04, 0.22) > 0 {
+func sample(p pt, px float64, small bool) ([3]float64, bool) {
+	edge := roundedRect(p, 0.04, 0.22)
+	if edge > 0 {
 		return [3]float64{}, false
 	}
-	c := pt{0.5, 0.5}
-	if dist(p, c) <= dotR {
-		return spider, true
+	blue := mix(accent, accentDark, p.y)
+	if edge > -math.Max(0.05, 1.2*px) || p.y > wave(p.x) {
+		return blue, true
 	}
-	// Ocho radios, y anillos poligonales entre ellos (como una tela real).
-	for k := 0; k < 8; k++ {
-		if segDist(p, c, polar(c, spokeR, k)) <= w/2 {
-			return silk, true
-		}
+	if segDist(p, pt{0.27, 0.30}, pt{0.58, 0.30}) <= math.Max(0.045, 0.9*px) {
+		return ink, true
 	}
-	for _, rr := range rings {
-		for k := 0; k < 8; k++ {
-			if segDist(p, polar(c, rr, k), polar(c, rr, k+1)) <= w/2 {
-				return silk, true
-			}
-		}
+	w := math.Max(0.026, 0.6*px)
+	if segDist(p, pt{0.25, 0.46}, pt{0.75, 0.46}) <= w {
+		return line, true
 	}
-	// Degradé dorado en diagonal.
-	t := math.Max(0, math.Min(1, (p.x+p.y)/2))
-	var bg [3]float64
-	for i := range bg {
-		bg[i] = goldLight[i] + (goldDark[i]-goldLight[i])*t
+	if !small && segDist(p, pt{0.25, 0.58}, pt{0.60, 0.58}) <= w {
+		return line, true
 	}
-	return bg, true
+	return paper, true
 }
 
-func polar(c pt, r float64, k int) pt {
-	a := float64(k)*math.Pi/4 - math.Pi/2
-	return pt{c.x + r*math.Cos(a), c.y + r*math.Sin(a)}
+// wave es la curva de la barra de abajo: alta en los lados y plana en el centro.
+func wave(x float64) float64 {
+	t := math.Min(1, math.Min(x, 1-x)/0.36)
+	return 0.66 + 0.11*t*t*(3-2*t)
+}
+
+func mix(a, b [3]float64, t float64) [3]float64 {
+	for i := range a {
+		a[i] += (b[i] - a[i]) * t
+	}
+	return a
 }
 
 // roundedRect es la distancia con signo al cuadrado redondeado (inset en

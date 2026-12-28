@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  let { pending, onSettings, onBoard }: { pending: number; onSettings: () => void; onBoard: () => void } = $props();
+
   let now = $state(new Date());
 
   onMount(() => {
@@ -41,7 +43,7 @@
     </defs>
   </svg>
 
-  <button class="round left" title="Ajustes (pronto)" disabled>
+  <button class="round left" title="Carpetas" aria-label="Carpetas" onclick={onSettings}>
     <svg viewBox="0 0 24 24"
       ><path
         fill="currentColor"
@@ -53,13 +55,19 @@
 
   <div class="date">{date}</div>
 
-  <button class="round right" title="Tablón (pronto)" disabled>
-    <svg viewBox="0 0 24 24"
-      ><path
-        fill="currentColor"
-        d="M3 6h18v12H3zm2 2v.4l7 4.6 7-4.6V8l-7 4.5z"
-      /></svg
-    >
+  <button
+    class="round right"
+    title="Pendientes"
+    aria-label="Pendientes: {pending}"
+    onclick={onBoard}
+  >
+    {#if pending > 0}
+      <b>{pending}</b>
+    {:else}
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" /></svg
+      >
+    {/if}
   </button>
 </footer>
 
@@ -125,6 +133,12 @@
   .round:hover:not(:disabled) {
     border-color: var(--accent);
     transform: scale(1.05);
+  }
+
+  .round b {
+    font-size: 38px;
+    font-weight: 800;
+    color: #14749b;
   }
 
   .round svg {

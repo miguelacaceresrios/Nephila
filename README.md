@@ -1,6 +1,10 @@
+<img src="assets/nephila.svg" alt="" width="88">
+
 # Nephila
- 
-> Teje tus READMEs hilo por hilo.
+
+> Un canal para cada README.
+
+![Menú con un canal por cada repo](docs/menu.webp)
  
 **Nephila** es una app de escritorio hecha para **una sola cosa**: arreglar y editar archivos `README.md` de forma cómoda. No es un editor de Markdown genérico ni un IDE. Abre tus READMEs, te muestra qué está roto y te deja dejarlos limpios sin pelearte con la vista previa.
  
@@ -28,7 +32,7 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
  
 ## Cómo funciona
  
-1. **Menú de canales.** Eliges una o varias carpetas raíz y Nephila busca los repos que tienen `README.md`. Cada uno aparece como un tile en la cuadrícula, con el nombre del repo y una vista en miniatura del README. Los tiles vacíos completan la grilla, igual que en la Wii.
+1. **Menú de canales.** Eliges una o varias carpetas raíz y Nephila busca los repos que tienen `README.md`. Cada uno aparece como un tile en la cuadrícula, con el nombre del repo y una vista en miniatura del README. Los tiles vacíos completan la grilla, igual que en la Wii. Abajo a la izquierda eliges las carpetas; a la derecha está la lista de los que tienen problemas, del peor al menos grave.
 2. **Entrar al canal.** Al hacer clic en un tile ya estás editando: las ayudas a la izquierda, el Markdown en el centro y, a la derecha, la vista previa como la muestra GitHub.
 
 ![Editor con el banner recién creado](docs/editor.webp)

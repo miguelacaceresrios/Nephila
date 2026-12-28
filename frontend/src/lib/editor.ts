@@ -16,7 +16,7 @@ export const markdownHighlight = syntaxHighlighting(
     { tag: tags.url, color: "#57606a" },
     { tag: tags.monospace, color: "#953800" },
     { tag: tags.quote, color: "#57606a" },
-    { tag: [tags.processingInstruction, tags.contentSeparator], color: "#a87a10" },
+    { tag: [tags.processingInstruction, tags.contentSeparator], color: "#14749b" },
     { tag: tags.comment, color: "#8b949e", fontStyle: "italic" },
   ]),
 );

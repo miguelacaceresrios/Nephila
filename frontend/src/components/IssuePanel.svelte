@@ -118,7 +118,7 @@
   }
 
   .warning {
-    color: #a87a10;
+    color: #14749b;
   }
 
   .info {
@@ -173,7 +173,7 @@
   }
 
   .sev.warning {
-    background: var(--gold);
+    background: var(--warn);
   }
 
   .sev.info {

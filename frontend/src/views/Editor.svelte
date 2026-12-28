@@ -337,7 +337,7 @@
   }
 
   .state.dirty {
-    color: var(--gold);
+    color: var(--warn);
   }
 
   .banner {
@@ -346,7 +346,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 10px 16px;
-    border-left: 4px solid var(--gold);
+    border-left: 4px solid var(--warn);
     background: #fff8e6;
     font-weight: 600;
   }

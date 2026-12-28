@@ -126,7 +126,7 @@ func TestLasIdeasApuntanABloquesReales(t *testing.T) {
 }
 
 func TestBannerBienFormado(t *testing.T) {
-	for _, style := range []string{"hilo", "bloques", "terminal"} {
+	for _, style := range []string{"ondas", "bloques", "terminal"} {
 		svg, err := Banner{Title: `<script>"Ñandú" & cía</script>`, Subtitle: "a < b", Style: style, Color: "#0B4F6C"}.svg()
 		if err != nil {
 			t.Fatal(err)
@@ -145,7 +145,7 @@ func TestBannerBienFormado(t *testing.T) {
 			}
 		}
 	}
-	for _, b := range []Banner{{Style: "hilo", Color: "#000000"}, {Title: "x", Style: "otro", Color: "#000000"}, {Title: "x", Style: "hilo", Color: `red" onload="x`}} {
+	for _, b := range []Banner{{Style: "ondas", Color: "#000000"}, {Title: "x", Style: "otro", Color: "#000000"}, {Title: "x", Style: "ondas", Color: `red" onload="x`}} {
 		if _, err := b.svg(); err == nil {
 			t.Errorf("debería rechazarse: %+v", b)
 		}
@@ -153,7 +153,7 @@ func TestBannerBienFormado(t *testing.T) {
 }
 
 func TestElBannerNoPisaUnArchivoAjeno(t *testing.T) {
-	b := Banner{Title: "x", Style: "hilo", Color: "#000000"}
+	b := Banner{Title: "x", Style: "ondas", Color: "#000000"}
 	repo := repoDePrueba(t, nil)
 	for range 2 { // la segunda vez reemplaza el suyo
 		if _, err := saveBanner(repo, b); err != nil {

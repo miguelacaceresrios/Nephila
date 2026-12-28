@@ -36,7 +36,7 @@ Estas no se negocian sin una decisión explícita en este archivo.
 
 | Fecha | Decisión |
 |---|---|
-| 2026-12-02 | Nombre: **Nephila** (araña tejedora de seda dorada). Lema: "Teje tus READMEs hilo por hilo." |
+| 2026-12-02 | Nombre: **Nephila** (araña tejedora de seda dorada). ~~Lema: "Teje tus READMEs hilo por hilo."~~ |
 | 2026-12-02 | UI basada en el menú de canales de la Wii |
 | 2026-12-06 | Repo: `miguelacaceresrios/Nephila` |
 | 2026-12-06 | La app tendrá plantillas y bloques |
@@ -51,7 +51,7 @@ Estas no se negocian sin una decisión explícita en este archivo.
 
 ` del original; se escribe en un temporal y se renombra |
 | 2026-12-06 | Actualización automática: cada 3 s se revisan los README conocidos (`/api/stamps`) y al volver a la ventana se escanea todo |
-| 2026-12-06 | Ícono: telaraña blanca sobre cuadrado dorado con la araña al centro (`tools/icongen`, `assets/nephila.svg`) |
+| 2026-12-06 | ~~Ícono: telaraña blanca sobre cuadrado dorado con la araña al centro (`tools/icongen`, `assets/nephila.svg`)~~ |
 | 2026-12-06 | Motor de revisión en Go sobre el mismo AST de la vista previa. Reglas v1: `titulos-saltos`, `ancla-rota` (con sugerencia), `archivo-inexistente`, `toc-desactualizada` (regenera respetando marcador y numeración), `codigo-sin-lenguaje`, `imagen-sin-alt`, `espacios-finales` (respeta el salto forzado de 2 espacios), `salto-final`. Los arreglos son ediciones en bytes sobre el texto revisado y solo se aplican si el editor no cambió desde la revisión |
 | 2026-12-06 | Las rutas que salen del repo (`../../releases`, `../../issues`) se tratan como rutas web de GitHub y no se revisan |
 | 2026-12-06 | Problemas por canal: esquina doblada con el número, de color según la severidad más alta (regla 5) |
@@ -59,6 +59,9 @@ Estas no se negocian sin una decisión explícita en este archivo.
 | 2026-12-28 | Panel de ayudas en el editor: Ideas, Bloques, Plantillas y Banner. Los bloques van en `blocks.yaml` |
 | 2026-12-28 | `facts.go` deduce los datos del repo mirando sus archivos (sin ejecutar nada). Lo que no se sabe queda como texto visible, nunca inventado |
 | 2026-12-28 | El banner es lo único que se escribe fuera del README: solo con su botón, solo en `assets/readme-banner.svg`, y nunca encima de un archivo que no hizo Nephila |
+| 2026-12-28 | Fuera la telaraña y el dorado: no tenían que ver con la app. El ícono es un canal con un README dentro y la curva celeste de la barra. Los colores salen de `app.css` y el celeste es el único acento |
+| 2026-12-28 | Lema: "Un canal para cada README." |
+| 2026-12-28 | Los dos botones redondos ya hacen algo: carpetas donde buscar repos (`PUT /api/roots`) y pendientes. Se quitó el canal "Bloques (pronto)", porque los bloques viven en el editor |
 
 ## Propuestas en discusión
 

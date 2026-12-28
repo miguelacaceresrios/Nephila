@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <!-- Mismo dibujo que tools/icongen: si se cambia uno, cambiar el otro. -->
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E8B83E"/>
-      <stop offset="1" stop-color="#B08010"/>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34B6E4"/>
+      <stop offset="1" stop-color="#1F93C4"/>
     </linearGradient>
+    <clipPath id="c"><rect x="10.24" y="10.24" width="235.52" height="235.52" rx="56.32"/></clipPath>
   </defs>
   <rect x="10.24" y="10.24" width="235.52" height="235.52" rx="56.32" fill="url(#g)"/>
-  <path d="M128 128L128.0 33.3 M128 128L195.0 61.0 M128 128L222.7 128.0 M128 128L195.0 195.0 M128 128L128.0 222.7 M128 128L61.0 195.0 M128 128L33.3 128.0 M128 128L61.0 61.0 M128.0 92.2L153.3 102.7L163.8 128.0L153.3 153.3L128.0 163.8L102.7 153.3L92.2 128.0L102.7 102.7ZM128.0 64.0L173.3 82.7L192.0 128.0L173.3 173.3L128.0 192.0L82.7 173.3L64.0 128.0L82.7 82.7ZM128.0 35.8L193.2 62.8L220.2 128.0L193.2 193.2L128.0 220.2L62.8 193.2L35.8 128.0L62.8 62.8Z" fill="none" stroke="#fff" stroke-width="9.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="128" cy="128" r="15.9" fill="#3A2A0E"/>
+  <rect x="23" y="23" width="210" height="210" rx="43.6" fill="#fff"/>
+  <path clip-path="url(#c)" d="M0 256V169L10.2 169.9 20.5 172.5 30.7 176.3 41.0 180.7 51.2 185.4 61.4 189.8 71.7 193.6 81.9 196.2 92.2 197.1 102.4 197.1 112.6 197.1 122.9 197.1 133.1 197.1 143.4 197.1 153.6 197.1 163.8 197.1 174.1 196.2 184.3 193.6 194.6 189.8 204.8 185.4 215.0 180.7 225.3 176.3 235.5 172.5 245.8 169.9 256 169V256Z" fill="url(#g)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M69 77H148.5" stroke="#4D545C" stroke-width="23"/>
+    <path d="M64 118H192M64 148.5H153.6" stroke="#C4CAD0" stroke-width="13.3"/>
+  </g>
 </svg>

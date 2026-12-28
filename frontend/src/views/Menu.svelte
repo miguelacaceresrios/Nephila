@@ -4,32 +4,46 @@
   import Tile from "../components/Tile.svelte";
   import Thumbnail from "../components/Thumbnail.svelte";
   import BottomBar from "../components/BottomBar.svelte";
+  import Panel from "../components/Panel.svelte";
+  import Settings from "../components/Settings.svelte";
 
   let {
     channels,
+    missing,
     onTemplates,
     onChannel,
+    onRoots,
   }: {
     channels: Repo[];
+    missing: number; // repos sin README
     onTemplates: () => void;
     onChannel: (repo: Repo) => void;
+    onRoots: () => void; // cambiaron las carpetas
   } = $props();
 
   const PER_PAGE = 12; // 4 × 3
 
-  // Los canales fijos van primero, como los de sistema.
+  // El canal fijo va primero, como los de sistema.
   type Slot =
     | { kind: "templates" }
-    | { kind: "blocks" }
     | { kind: "repo"; repo: Repo }
     | { kind: "empty" };
 
   const slots = $derived<Slot[]>([
     { kind: "templates" },
-    { kind: "blocks" },
     ...channels.map((repo) => ({ kind: "repo" as const, repo })),
   ]);
   const pages = $derived(Math.max(1, Math.ceil(slots.length / PER_PAGE)));
+
+  // Los que tienen problemas, del peor al menos grave.
+  const WEIGHT = { error: 0, warning: 1, info: 2 };
+  const pending = $derived(
+    channels
+      .filter((r) => r.issues > 0)
+      .sort((a, b) => WEIGHT[a.worst ?? "info"] - WEIGHT[b.worst ?? "info"] || b.issues - a.issues),
+  );
+  let panel = $state<"" | "settings" | "board">("");
+  const close = () => (panel = "");
 
   let page = $state(0);
   let dir = $state(1);
@@ -50,6 +64,7 @@
 
 <svelte:window
   onkeydown={(e) => {
+    if (panel) return;
     if (e.key === "ArrowRight") go(1);
     if (e.key === "ArrowLeft") go(-1);
   }}
@@ -66,14 +81,17 @@
         {#each visible as slot, i (i)}
           {#if slot.kind === "templates"}
             <Tile onclick={onTemplates} title="Plantillas">
-              <div class="system templates">
-                <span class="label">Plantillas</span>
-              </div>
-            </Tile>
-          {:else if slot.kind === "blocks"}
-            <Tile disabled title="Bloques (pronto)" onclick={() => {}}>
-              <div class="system blocks">
-                <span class="label">Bloques</span>
+              <div class="templates">
+                <svg viewBox="0 0 160 90" aria-hidden="true">
+                  {#each [108, 94, 80] as x, i (x)}
+                    <g transform="translate({x} {12 + i * 6}) scale(0.9)">
+                      <rect width="46" height="58" rx="4" />
+                      <path class="title" d="M8 12h18" />
+                      <path d="M8 24h30M8 33h30M8 42h20" />
+                    </g>
+                  {/each}
+                </svg>
+                <span class="name">Plantillas</span>
               </div>
             </Tile>
           {:else if slot.kind === "repo"}
@@ -102,8 +120,38 @@
     {/if}
   </div>
 
-  <BottomBar />
+  <BottomBar
+    pending={pending.length}
+    onSettings={() => (panel = "settings")}
+    onBoard={() => (panel = "board")}
+  />
 </main>
+
+{#if panel === "settings"}
+  <Settings onClose={close} onChange={onRoots} />
+{:else if panel === "board"}
+  <Panel title="Pendientes" onClose={close}>
+    {#if pending.length === 0}
+      <p>Ningún README tiene problemas.</p>
+    {:else}
+      <ul class="board">
+        {#each pending as repo (repo.path)}
+          <li>
+            <button onclick={() => onChannel(repo)}>
+              <b class={repo.worst}>{repo.issues}</b>
+              {repo.name}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if missing > 0}
+      <button class="missing" onclick={onTemplates}>
+        {missing === 1 ? "Hay 1 repo" : `Hay ${missing} repos`} sin README. Crearlo desde una plantilla
+      </button>
+    {/if}
+  </Panel>
+{/if}
 
 <style>
   main {
@@ -128,30 +176,89 @@
     width: min(100%, calc((100vh - 260px) * 16 / 9 * 4 / 3));
   }
 
-  /* Canales fijos */
-  .system {
+  /* Canal fijo: las hojas de las plantillas, en los colores de la app */
+  .templates {
     position: absolute;
     inset: 0;
+    text-align: left;
+    background: linear-gradient(#ffffff, #e2f3fb);
+  }
+
+  .templates svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .templates rect {
+    fill: #fff;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+
+  .templates path {
+    fill: none;
+    stroke: var(--tile-border);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .templates .title {
+    stroke: var(--accent);
+    stroke-width: 5;
+  }
+
+  .templates .name {
+    padding-top: 0;
+    background: none;
+  }
+
+  .board {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .board button {
     display: flex;
-    align-items: flex-end;
-    padding: 10% 9%;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 4px;
+    border: none;
+    border-bottom: 2px solid #eceef0;
+    background: none;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
   }
 
-  .templates {
-    background:
-      radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.35) 0 18%, transparent 19%),
-      linear-gradient(135deg, #e0b23a, var(--gold) 60%, #a87a10);
+  .board button:hover {
+    background: #eef8fc;
   }
 
-  .blocks {
-    background: linear-gradient(135deg, #8fd0ea, #3d9fc9);
+  .board b {
+    min-width: 28px;
+    color: #4f7f9f;
+    text-align: right;
   }
 
-  .label {
-    font-size: clamp(14px, 1.6vw, 24px);
-    font-weight: 800;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  .board b.warning {
+    color: #b0561d;
+  }
+
+  .board b.error {
+    color: #c23b36;
+  }
+
+  .missing {
+    margin-top: 16px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #14749b;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: underline;
   }
 
   /* Canal de un repo: miniatura del README con el nombre encima, abajo. */
@@ -187,7 +294,7 @@
   }
 
   .fold.warning {
-    background: var(--gold);
+    background: var(--warn);
   }
 
   .fold.error {

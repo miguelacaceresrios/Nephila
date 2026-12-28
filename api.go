@@ -24,6 +24,22 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"roots": cfg.Roots, "repos": repos})
 	})
 
+	// Las carpetas donde se buscan repos.
+	mux.HandleFunc("PUT /api/roots", func(w http.ResponseWriter, r *http.Request) {
+		var roots []string
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&roots); err != nil {
+			http.Error(w, "datos mal formados", http.StatusBadRequest)
+			return
+		}
+		if err := saveRoots(roots); errors.Is(err, errBadRoot) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		} else if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		} else {
+			w.WriteHeader(http.StatusNoContent)
+		}
+	})
+
 	// Estado actual de los README de los repos ya escaneados, sin volver a
 	// recorrer las carpetas. El frontend lo consulta cada pocos segundos para
 	// notar READMEs editados, creados o borrados desde otro programa.

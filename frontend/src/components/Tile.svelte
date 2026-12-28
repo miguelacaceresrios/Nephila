@@ -21,13 +21,11 @@
   </button>
 {:else}
   <div class="tile empty" aria-hidden="true">
-    <svg viewBox="0 0 40 40" class="mark">
-      <!-- marca de agua propia: una telaraña simple -->
-      <g fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6M31.3 8.7 8.7 31.3" />
-        <circle cx="20" cy="20" r="5" />
-        <circle cx="20" cy="20" r="10" />
-        <circle cx="20" cy="20" r="15" />
+    <svg viewBox="0 0 40 24" class="mark">
+      <!-- marca de agua propia: un README en blanco, título y dos líneas -->
+      <g stroke="currentColor" stroke-linecap="round">
+        <path d="M4 5h17" stroke-width="5" />
+        <path d="M3 14h34M3 21h22" stroke-width="2.6" />
       </g>
     </svg>
   </div>
@@ -77,6 +75,6 @@
   }
 
   .mark {
-    width: 26%;
+    width: 24%;
   }
 </style>

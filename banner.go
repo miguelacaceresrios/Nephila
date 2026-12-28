@@ -15,7 +15,7 @@ import (
 type Banner struct {
 	Title    string `json:"title"`
 	Subtitle string `json:"subtitle"`
-	Style    string `json:"style"` // hilo, bloques o terminal
+	Style    string `json:"style"` // ondas, bloques o terminal
 	Color    string `json:"color"` // #rrggbb: el fondo
 }
 
@@ -51,29 +51,14 @@ func (b Banner) svg() (string, error) {
 	art := ""
 
 	switch b.Style {
-	case "hilo":
-		// Telaraña: radios desde la esquina y anillos que los unen.
-		points := func(d float64) [][2]float64 {
-			var out [][2]float64
-			for _, a := range [][2]float64{{-1, 0}, {-0.966, 0.259}, {-0.866, 0.5}, {-0.707, 0.707}, {-0.5, 0.866}, {-0.259, 0.966}, {0, 1}} {
-				out = append(out, [2]float64{width + a[0]*d, a[1] * d})
-			}
-			return out
+	case "ondas":
+		// La curva de la barra de Nephila, repetida hacia abajo.
+		var out strings.Builder
+		for i := range 4 {
+			y := 150 + i*44
+			fmt.Fprintf(&out, `<path d="M560 330C760 330 800 %d 940 %dS1120 %d 1200 %dV330Z" opacity=".%d"/>`, y+20, y, y-60, y-70, 14+i*4)
 		}
-		var path strings.Builder
-		for _, p := range points(460) {
-			fmt.Fprintf(&path, "M%d 0L%.0f %.0f", width, p[0], p[1])
-		}
-		for d := 80.0; d <= 440; d += 60 {
-			ps := points(d)
-			fmt.Fprintf(&path, "M%.0f %.0f", ps[0][0], ps[0][1])
-			for i := 1; i < len(ps); i++ {
-				// El hilo cuelga un poco hacia el centro.
-				mx, my := (ps[i-1][0]+ps[i][0])/2, (ps[i-1][1]+ps[i][1])/2
-				fmt.Fprintf(&path, "Q%.0f %.0f %.0f %.0f", mx+(width-mx)*.1, my*.9, ps[i][0], ps[i][1])
-			}
-		}
-		art = fmt.Sprintf(`<path d="%s" fill="none" stroke="%s" stroke-width="1.5" opacity=".45"/>`, path.String(), ink)
+		art = fmt.Sprintf(`<g fill="%s">%s</g>`, ink, out.String())
 	case "bloques":
 		// Cubos isométricos apilados.
 		var out strings.Builder

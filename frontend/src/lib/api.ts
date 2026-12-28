@@ -57,7 +57,7 @@ export interface Assist {
 export interface Banner {
   title: string;
   subtitle: string;
-  style: "hilo" | "bloques" | "terminal";
+  style: "ondas" | "bloques" | "terminal";
   color: string;
 }
 
@@ -68,6 +68,14 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export const fetchChannels = () => get<Channels>("/api/channels");
+export async function saveRoots(roots: string[]) {
+  const res = await fetch("/api/roots", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(roots),
+  });
+  if (!res.ok) throw new Error((await res.text()).trim() || res.statusText);
+}
 export const fetchStamps = () => get<Repo[]>("/api/stamps");
 /** Con un repo, vienen completadas con sus datos. */
 export const fetchTemplates = (repo = "") => get<Template[]>(`/api/templates?repo=${encodeURIComponent(repo)}`);

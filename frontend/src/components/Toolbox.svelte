@@ -93,13 +93,13 @@
 
   // ---- Banner ----
 
-  const COLORS = ["#1b1f24", "#0b4f6c", "#1e3f20", "#5b2a4e", "#8a3324", "#f3e9d2"];
+  const COLORS = ["#1f93c4", "#1b1f24", "#1e3f20", "#5b2a4e", "#8a3324", "#e9ebee"];
   const STYLES: [Banner["style"], string][] = [
-    ["hilo", "Hilo"],
+    ["ondas", "Ondas"],
     ["bloques", "Cubos"],
     ["terminal", "Terminal"],
   ];
-  let banner = $state<Banner>({ title: "", subtitle: "", style: "hilo", color: COLORS[0]! });
+  let banner = $state<Banner>({ title: "", subtitle: "", style: "ondas", color: COLORS[0]! });
   let touched = false;
   let bannerURL = $state("");
   let bannerSaved = $state(false);
@@ -270,7 +270,7 @@
   }
 
   .count {
-    color: #a87a10;
+    color: #14749b;
   }
 
   .body {
@@ -291,7 +291,7 @@
   h2 {
     margin: 8px 0 0;
     font-size: 14px;
-    color: #a87a10;
+    color: #14749b;
   }
 
   .blocks {
@@ -327,7 +327,7 @@
   .card em {
     font-size: 12px;
     font-style: normal;
-    color: #a87a10;
+    color: #14749b;
   }
 
   .card span {

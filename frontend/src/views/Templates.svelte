@@ -103,7 +103,7 @@
   h1 {
     margin: 0;
     font-size: 34px;
-    color: var(--gold);
+    color: var(--warn);
   }
 
   /* Pestañas con subrayado, no pastillas. */
