@@ -6,7 +6,7 @@
  
 La interfaz se inspira en el menú de canales de la Wii: cada repositorio es un **canal** dentro de una cuadrícula. Entras a un canal y estás editando su README.
  
-> **Estado:** en desarrollo. Ya funcionan el menú de canales, el editor con vista previa, la revisión con arreglos automáticos y el diff antes de guardar. Faltan los bloques, las plantillas propias y el primer release.
+> **Estado:** en desarrollo. Ya funcionan el menú de canales, el editor con vista previa, las plantillas, los bloques, los banners, la revisión con arreglos automáticos y el diff antes de guardar. Falta el primer release.
  
 ---
  
@@ -29,7 +29,10 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
 ## Cómo funciona
  
 1. **Menú de canales.** Eliges una o varias carpetas raíz y Nephila busca los repos que tienen `README.md`. Cada uno aparece como un tile en la cuadrícula, con el nombre del repo y una vista en miniatura del README. Los tiles vacíos completan la grilla, igual que en la Wii.
-2. **Entrar al canal.** Al hacer clic en un tile se abre el editor: el Markdown a la izquierda y la vista previa a la derecha, renderizada lo más parecido posible a como la muestra GitHub.
+2. **Entrar al canal.** Al hacer clic en un tile ya estás editando: las ayudas a la izquierda, el Markdown en el centro y, a la derecha, la vista previa como la muestra GitHub.
+
+![Editor con el banner recién creado](docs/editor.webp)
+
 3. **Revisión.** Un panel lateral lista los problemas que se detectaron. Para cada uno puedes saltar a la línea donde está o aplicar el arreglo automático.
 4. **Guardar.** Antes de escribir al disco ves un diff de los cambios. Nephila no toca nada sin que lo confirmes.
  
@@ -58,11 +61,15 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
 | Imágenes sin texto alternativo | ✓ | — |
 | Links externos caídos | Opcional (requiere red) | — |
  
-### Bloques
-- Insertar secciones comunes: instalación, uso, contribuir, licencia
-- Generador de tabla de contenido
-- Plantillas propias guardadas por el usuario
- 
+### Ayudas para escribir
+- **Ideas:** lo que le falta a ese README según lo que hay en el repo. Si tienes Docker, CI o pruebas y no lo cuentas, te lo dice y te da el bloque.
+- **Bloques:** 20 piezas para insertar donde está el cursor, desde secciones completas hasta tablas, alertas, diagramas e imágenes para tema claro y oscuro.
+- **Plantillas:** portafolio, producto para negocios, web o API, librería, CLI, app de escritorio, bot, juego, mod, extensión, perfil de GitHub y una esencial. Se completan con el nombre, el dueño, la licencia y el autor del repo, y se sugiere la que mejor le queda.
+- **Las tuyas:** guarda cualquier README como plantilla. Quedan en `~/.nephila/templates/`.
+- **Banner:** tres dibujos, el color que quieras y vista previa al instante. Es un SVG dentro del repo.
+
+Todo está en español e inglés. Los repos sin README se crean desde **Plantillas › Sin README**.
+
 ## Qué no es
  
 - No es un editor de Markdown de propósito general. Solo abre archivos `README.md`.

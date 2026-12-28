@@ -20,6 +20,7 @@
   import IssuePanel from "../components/IssuePanel.svelte";
   import { buildReadme, forgetReadme } from "../lib/readme";
   import { editorTheme, markdownHighlight } from "../lib/editor";
+  import Toolbox from "../components/Toolbox.svelte";
   import DiffDialog from "../components/DiffDialog.svelte";
 
   let {
@@ -29,7 +30,7 @@
   }: {
     repo: Repo;
     onBack: () => void;
-    onSaved: (path: string, modified: number) => void;
+    onSaved: (path: string, saved: { modified: number; readme: string }) => void;
   } = $props();
 
   // Lo que hay en disco (según lo último que leímos o guardamos) y lo editado.
@@ -49,6 +50,12 @@
   // (los arreglos solo valen para ese texto).
   let issues = $state<Issue[]>([]);
   let linted = "";
+
+  // El panel de ayudas. Un repo sin README empieza por elegir plantilla.
+  const isNew = $derived(!repo.readme);
+  // svelte-ignore state_referenced_locally
+  let tab = $state<"ideas" | "blocks" | "templates" | "banner">(repo.readme ? "ideas" : "templates");
+  let showTools = $state(true);
 
   let editorHost: HTMLElement;
   let previewHost: HTMLElement;
@@ -78,6 +85,32 @@
   function setDoc(doc: string) {
     if (!view) return;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } });
+  }
+
+  // Inserta un bloque en su propio párrafo: ni parte la línea del cursor ni
+  // queda pegado a lo de antes o después.
+  function insert(markdown: string, where: "cursor" | "top") {
+    if (!view) return;
+    const doc = view.state.doc;
+    const line = doc.lineAt(where === "top" ? 0 : view.state.selection.main.head);
+    const at = where === "top" ? 0 : line.text.trim() ? line.to : line.from;
+    const previous = doc.sliceString(0, at);
+    const next = doc.sliceString(at);
+    const before = previous.trim() ? "\n".repeat(Math.max(0, 2 - /\n*$/.exec(previous)![0].length)) : "";
+    const after = next.trim() ? "\n".repeat(Math.max(0, 2 - /^\n*/.exec(next)![0].length)) : next ? "" : "\n";
+    const body = markdown.trim();
+    view.dispatch({
+      changes: { from: at, insert: before + body + after },
+      selection: { anchor: at + before.length, head: at + before.length + body.length },
+      scrollIntoView: true,
+    });
+    view.focus();
+  }
+
+  function replaceAll(markdown: string) {
+    setDoc(markdown);
+    view?.dispatch({ selection: { anchor: 0 }, scrollIntoView: true });
+    view?.focus();
   }
 
   // ---- Vista previa en vivo ----
@@ -141,11 +174,11 @@
     saving = true;
     saveError = "";
     try {
-      const modified = await saveReadme(repo.path, text, loadedModified);
+      const saved = await saveReadme(repo.path, text, loadedModified);
       original = text;
-      loadedModified = modified;
+      loadedModified = saved.modified;
       forgetReadme(repo.path);
-      onSaved(repo.path, modified);
+      onSaved(repo.path, saved);
       showDiff = false;
     } catch (e) {
       saveError =
@@ -203,7 +236,10 @@
 <section in:fade={{ duration: 180 }}>
   <header>
     <h1>{repo.name}</h1>
-    <span class="state" class:dirty>{dirty ? "Cambios sin guardar" : "Guardado"}</span>
+    <span class="state" class:dirty>{dirty ? "Cambios sin guardar" : isNew ? "Sin README todavía" : "Guardado"}</span>
+    <button class="tools" aria-expanded={showTools} onclick={() => (showTools = !showTools)}>
+      {showTools ? "Ocultar ayudas" : "Mostrar ayudas"}
+    </button>
   </header>
 
   {#if changedOutside}
@@ -220,7 +256,10 @@
     <p class="error">No pude abrir el README: {error}</p>
   {/if}
 
-  <div class="panes" class:hidden={status === "error"}>
+  <div class="panes" class:hidden={status === "error"} class:wide={!showTools}>
+    {#if showTools}
+      <Toolbox {repo} {text} bind:tab onInsert={insert} onReplace={replaceAll} />
+    {/if}
     <div class="pane left">
       <div class="editor" bind:this={editorHost}></div>
       <IssuePanel
@@ -237,7 +276,7 @@
   </div>
 
   <footer>
-    <button class="big-button" onclick={leave}>Canal</button>
+    <button class="big-button" onclick={leave}>Menú</button>
     <button class="big-button" onclick={openDiff} disabled={!dirty || status !== "ready"} title="Ctrl+S">
       Guardar
     </button>
@@ -324,8 +363,31 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
+  }
+
+  .panes.wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .tools {
+    margin-left: auto;
+    padding: 6px 14px;
+    border: 2px solid var(--tile-border);
+    border-radius: 8px;
+    background: #fff;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1080px) {
+    .panes {
+      grid-template-columns: 290px minmax(0, 1fr);
+    }
+
+    .panes:not(.wide) .preview {
+      display: none;
+    }
   }
 
   .hidden {

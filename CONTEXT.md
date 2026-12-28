@@ -55,6 +55,10 @@ Estas no se negocian sin una decisión explícita en este archivo.
 | 2026-12-06 | Motor de revisión en Go sobre el mismo AST de la vista previa. Reglas v1: `titulos-saltos`, `ancla-rota` (con sugerencia), `archivo-inexistente`, `toc-desactualizada` (regenera respetando marcador y numeración), `codigo-sin-lenguaje`, `imagen-sin-alt`, `espacios-finales` (respeta el salto forzado de 2 espacios), `salto-final`. Los arreglos son ediciones en bytes sobre el texto revisado y solo se aplican si el editor no cambió desde la revisión |
 | 2026-12-06 | Las rutas que salen del repo (`../../releases`, `../../issues`) se tratan como rutas web de GitHub y no se revisan |
 | 2026-12-06 | Problemas por canal: esquina doblada con el número, de color según la severidad más alta (regla 5) |
+| 2026-12-28 | Un canal abre **directo el editor**. Se quitó la pantalla intermedia "Menú / Editar" del mapeo de la Wii: era un clic que no aportaba |
+| 2026-12-28 | Panel de ayudas en el editor: Ideas, Bloques, Plantillas y Banner. Los bloques van en `blocks.yaml` |
+| 2026-12-28 | `facts.go` deduce los datos del repo mirando sus archivos (sin ejecutar nada). Lo que no se sabe queda como texto visible, nunca inventado |
+| 2026-12-28 | El banner es lo único que se escribe fuera del README: solo con su botón, solo en `assets/readme-banner.svg`, y nunca encima de un archivo que no hizo Nephila |
 
 ## Propuestas en discusión
 

@@ -86,3 +86,25 @@ func saveReadme(path, text string, expected int64) (modified int64, err error) {
 	}
 	return nfi.ModTime().UnixMilli(), nil
 }
+
+// createReadme escribe el primer README de un repo. Si mientras tanto apareció
+// uno, no lo pisa.
+func createReadme(dir, text string) (path string, modified int64, err error) {
+	path = filepath.Join(dir, "README.md")
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if errors.Is(err, os.ErrExist) {
+		return "", 0, errConflict
+	}
+	if err != nil {
+		return "", 0, err
+	}
+	_, err = f.WriteString(text)
+	if err = errors.Join(err, f.Close()); err != nil {
+		return "", 0, err
+	}
+	fi, err := os.Stat(path)
+	if err != nil {
+		return "", 0, err
+	}
+	return path, fi.ModTime().UnixMilli(), nil
+}

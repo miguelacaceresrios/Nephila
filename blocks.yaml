@@ -1,0 +1,67 @@
+# {{...}} se completa con los datos del repo (facts.go).
+- group: { es: Secciones, en: Sections }
+  blocks:
+    - id: instalacion
+      es: { title: Instalación, body: "## Instalación\n\n```sh\ngit clone https://github.com/{{repo.owner}}/{{repo.name}}.git\ncd {{repo.name}}\n```\n" }
+      en: { title: Installation, body: "## Installation\n\n```sh\ngit clone https://github.com/{{repo.owner}}/{{repo.name}}.git\ncd {{repo.name}}\n```\n" }
+    - id: uso
+      es: { title: Uso, body: "## Uso\n\n<!-- El ejemplo más corto que haga algo útil, con su resultado. -->\n\n```sh\n\n```\n" }
+      en: { title: Usage, body: "## Usage\n\n<!-- The shortest example that does something useful, with its output. -->\n\n```sh\n\n```\n" }
+    - id: funciones
+      es: { title: Funciones, body: "## Qué hace\n\n- **Función:** qué resuelve, en una línea.\n- **Función:** qué resuelve, en una línea.\n- **Función:** qué resuelve, en una línea.\n" }
+      en: { title: Features, body: "## What it does\n\n- **Feature:** what it solves, in one line.\n- **Feature:** what it solves, in one line.\n- **Feature:** what it solves, in one line.\n" }
+    - id: decisiones
+      es: { title: Decisiones técnicas, body: "## Decisiones técnicas\n\n<!-- Lo que un reclutador o colaborador no ve en el código: qué problema había y por qué se resolvió así. -->\n\n**Problema.** Qué hiciste y qué alternativa descartaste.\n" }
+      en: { title: Technical decisions, body: "## Technical decisions\n\n<!-- What the code does not show: the problem, and why it was solved this way. -->\n\n**Problem.** What you did, and which alternative you ruled out.\n" }
+    - id: pruebas
+      es: { title: Pruebas, body: "## Pruebas\n\n```sh\n\n```\n\n<!-- Di qué comprueban, no solo cuántas son. -->\n" }
+      en: { title: Tests, body: "## Tests\n\n```sh\n\n```\n\n<!-- Say what they check, not just how many there are. -->\n" }
+    - id: roadmap
+      es: { title: Estado y pendientes, body: "## Estado\n\n- [x] Lo que ya funciona\n- [ ] Lo que sigue\n" }
+      en: { title: Status and roadmap, body: "## Status\n\n- [x] What already works\n- [ ] What comes next\n" }
+    - id: contribuir
+      es: { title: Contribuir, body: "## Contribuir\n\n1. Abre un [issue](../../issues) antes de un cambio grande.\n2. Crea una rama desde la principal.\n3. Comprueba que pasen las pruebas y abre el pull request.\n" }
+      en: { title: Contributing, body: "## Contributing\n\n1. Open an [issue](../../issues) before a large change.\n2. Branch off the main branch.\n3. Make sure the tests pass and open the pull request.\n" }
+    - id: licencia
+      es: { title: Licencia, body: "## Licencia\n\n[{{license.name}}](LICENSE) © {{year}} {{author}}\n" }
+      en: { title: License, body: "## License\n\n[{{license.name}}](LICENSE) © {{year}} {{author}}\n" }
+- group: { es: Presentación, en: Layout }
+  blocks:
+    - id: cabecera-centrada
+      es: { title: Cabecera centrada, body: "<div align=\"center\">\n\n# {{repo.name}}\n\n{{repo.description}}\n\n[Instalación](#instalación) | [Uso](#uso) | [Licencia](#licencia)\n\n</div>\n" }
+      en: { title: Centered header, body: "<div align=\"center\">\n\n# {{repo.name}}\n\n{{repo.description}}\n\n[Installation](#installation) | [Usage](#usage) | [License](#license)\n\n</div>\n" }
+    - id: captura
+      es: { title: Captura, body: "![Qué se ve en la captura](docs/captura.png)\n" }
+      en: { title: Screenshot, body: "![What the screenshot shows](docs/screenshot.png)\n" }
+    - id: dos-capturas
+      es: { title: Dos capturas lado a lado, body: "| Antes | Después |\n| --- | --- |\n| ![Pantalla antes](docs/antes.png) | ![Pantalla después](docs/despues.png) |\n" }
+      en: { title: Two screenshots side by side, body: "| Before | After |\n| --- | --- |\n| ![Screen before](docs/before.png) | ![Screen after](docs/after.png) |\n" }
+    - id: claro-oscuro
+      es: { title: Imagen para tema claro y oscuro, body: "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/oscuro.png\">\n  <img src=\"docs/claro.png\" alt=\"Qué se ve en la imagen\">\n</picture>\n" }
+      en: { title: Light and dark theme image, body: "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/dark.png\">\n  <img src=\"docs/light.png\" alt=\"What the image shows\">\n</picture>\n" }
+    - id: insignia-ci
+      es: { title: Insignia de CI, body: "[![CI](https://github.com/{{repo.owner}}/{{repo.name}}/actions/workflows/{{ci.file}}/badge.svg)](https://github.com/{{repo.owner}}/{{repo.name}}/actions/workflows/{{ci.file}})\n" }
+      en: { title: CI badge, body: "[![CI](https://github.com/{{repo.owner}}/{{repo.name}}/actions/workflows/{{ci.file}}/badge.svg)](https://github.com/{{repo.owner}}/{{repo.name}}/actions/workflows/{{ci.file}})\n" }
+- group: { es: Piezas, en: Pieces }
+  blocks:
+    - id: tabla
+      es: { title: Tabla, body: "| Columna | Columna |\n| --- | --- |\n| Dato | Dato |\n" }
+      en: { title: Table, body: "| Column | Column |\n| --- | --- |\n| Value | Value |\n" }
+    - id: variables
+      es: { title: Variables de entorno, body: "| Variable | Para qué sirve | Obligatoria |\n| --- | --- | --- |\n| `NOMBRE` | Qué cambia | Sí |\n" }
+      en: { title: Environment variables, body: "| Variable | What it is for | Required |\n| --- | --- | --- |\n| `NAME` | What it changes | Yes |\n" }
+    - id: desplegable
+      es: { title: Desplegable, body: "<details>\n<summary>Título que se ve cerrado</summary>\n\nContenido.\n\n</details>\n" }
+      en: { title: Collapsible, body: "<details>\n<summary>Title shown while closed</summary>\n\nContent.\n\n</details>\n" }
+    - id: nota
+      es: { title: Nota, body: "> [!NOTE]\n> Algo útil que conviene saber.\n" }
+      en: { title: Note, body: "> [!NOTE]\n> Something useful to know.\n" }
+    - id: advertencia
+      es: { title: Advertencia, body: "> [!WARNING]\n> Algo que puede romperse o perderse.\n" }
+      en: { title: Warning, body: "> [!WARNING]\n> Something that can break or be lost.\n" }
+    - id: diagrama
+      es: { title: Diagrama, body: "```mermaid\nflowchart LR\n    A[Navegador] --> B[API]\n    B --> C[(Base de datos)]\n```\n" }
+      en: { title: Diagram, body: "```mermaid\nflowchart LR\n    A[Browser] --> B[API]\n    B --> C[(Database)]\n```\n" }
+    - id: carpetas
+      es: { title: Árbol de carpetas, body: "```text\nsrc/      Código\ntests/    Pruebas\ndocs/     Documentación\n```\n" }
+      en: { title: Folder tree, body: "```text\nsrc/      Code\ntests/    Tests\ndocs/     Documentation\n```\n" }

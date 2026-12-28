@@ -4,7 +4,6 @@
   import { forgetReadme } from "./lib/readme";
   import Menu from "./views/Menu.svelte";
   import Templates from "./views/Templates.svelte";
-  import Channel from "./views/Channel.svelte";
   import Editor from "./views/Editor.svelte";
 
   // El canal se guarda por ruta: así, si su README cambia, la pantalla usa
@@ -12,7 +11,6 @@
   type View =
     | { kind: "menu" }
     | { kind: "templates" }
-    | { kind: "channel"; path: string }
     | { kind: "editor"; path: string };
 
   let view = $state<View>({ kind: "menu" });
@@ -24,12 +22,12 @@
 
   const channel = $derived.by(() => {
     const v = view;
-    return v.kind === "channel" || v.kind === "editor" ? repos.find((r) => r.path === v.path) : undefined;
+    return v.kind === "editor" ? repos.find((r) => r.path === v.path) : undefined;
   });
 
   // Si el repo del canal abierto desaparece (carpeta movida o borrada), al menú.
   $effect(() => {
-    if ((view.kind === "channel" || view.kind === "editor") && !channel) view = { kind: "menu" };
+    if (view.kind === "editor" && !channel) view = { kind: "menu" };
   });
 
   // ---- Actualización automática ----
@@ -101,9 +99,11 @@
 
   // Después de guardar, el repo queda con la fecha nueva: así la revisión
   // automática no lo toma como un cambio hecho por otro programa.
-  function saved(path: string, modified: number) {
-    repos = repos.map((r) => (r.path === path ? { ...r, modified } : r));
+  function saved(path: string, file: { modified: number; readme: string }) {
+    repos = repos.map((r) => (r.path === path ? { ...r, ...file } : r));
   }
+
+  const edit = (repo: Repo) => (view = { kind: "editor", path: repo.path });
 </script>
 
 {#if error}
@@ -114,20 +114,14 @@
   <Menu
     channels={withReadme}
     onTemplates={() => (view = { kind: "templates" })}
-    onChannel={(repo) => (view = { kind: "channel", path: repo.path })}
+    onChannel={edit}
   />
 {:else if view.kind === "templates"}
-  <Templates missing={withoutReadme} onMenu={toMenu} />
-{:else if view.kind === "channel" && channel}
-  <Channel
-    repo={channel}
-    onMenu={toMenu}
-    onEdit={() => (view = { kind: "editor", path: channel.path })}
-  />
+  <Templates missing={withoutReadme} onMenu={toMenu} onCreate={edit} />
 {:else if view.kind === "editor" && channel}
   <Editor
     repo={channel}
-    onBack={() => (view = { kind: "channel", path: channel.path })}
+    onBack={toMenu}
     onSaved={saved}
   />
 {/if}

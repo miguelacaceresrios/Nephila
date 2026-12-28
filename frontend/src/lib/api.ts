@@ -34,8 +34,31 @@ export interface Template {
   lang: "es" | "en";
   title: string;
   description: string;
-  sections: string[];
+  sections: string[] | null;
   body: string;
+  own: boolean; // la guardó el usuario
+}
+
+export interface Block {
+  id: string;
+  group: string;
+  title: string;
+  body: string;
+}
+
+export interface Assist {
+  name: string;
+  description: string;
+  suggested: string; // plantilla que mejor le queda al repo
+  blocks: Block[];
+  ideas: { id: string; text: string; block?: string }[];
+}
+
+export interface Banner {
+  title: string;
+  subtitle: string;
+  style: "hilo" | "bloques" | "terminal";
+  color: string;
 }
 
 async function get<T>(path: string): Promise<T> {
@@ -46,7 +69,8 @@ async function get<T>(path: string): Promise<T> {
 
 export const fetchChannels = () => get<Channels>("/api/channels");
 export const fetchStamps = () => get<Repo[]>("/api/stamps");
-export const fetchTemplates = () => get<Template[]>("/api/templates");
+/** Con un repo, vienen completadas con sus datos. */
+export const fetchTemplates = (repo = "") => get<Template[]>(`/api/templates?repo=${encodeURIComponent(repo)}`);
 
 export interface ReadmeSource {
   html: string;
@@ -83,8 +107,19 @@ export const renderMarkdown = async (markdown: string) =>
   (await post<{ html: string }>("/api/render", { markdown })).html;
 
 // Solo después de que el usuario aprobó el diff (regla 3).
-export const saveReadme = async (repo: string, markdown: string, expected: number) =>
-  (await post<{ modified: number }>("/api/save", { repo, markdown, expected })).modified;
+// Si el repo no tenía README, lo crea.
+export const saveReadme = (repo: string, markdown: string, expected: number) =>
+  post<{ modified: number; readme: string }>("/api/save", { repo, markdown, expected });
+
+export const fetchAssist = (body: { repo: string; markdown: string; lang: string }) => post<Assist>("/api/assist", body);
+
+export const saveTemplate = (body: { repo: string; title: string; lang: string; markdown: string }) =>
+  post<Template>("/api/templates", body);
+
+export const renderBanner = async (banner: Banner) => (await post<{ svg: string }>("/api/banner", banner)).svg;
+
+export const saveBanner = async (repo: string, banner: Banner) =>
+  (await post<{ path: string }>("/api/banner/save", { repo, banner })).path;
 
 export const repoFileURL = (repo: string, file: string) =>
   `/api/repo-file?repo=${encodeURIComponent(repo)}&file=${encodeURIComponent(file)}`;

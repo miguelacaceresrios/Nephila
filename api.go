@@ -34,8 +34,12 @@ func registerAPI(mux *http.ServeMux) {
 	// El README de un repo, renderizado y sanitizado.
 	mux.HandleFunc("GET /api/readme", func(w http.ResponseWriter, r *http.Request) {
 		repo, ok := index.get(r.URL.Query().Get("repo"))
-		if !ok || repo.Readme == "" {
-			http.Error(w, "repo desconocido o sin README", http.StatusNotFound)
+		if !ok {
+			http.Error(w, "repo desconocido", http.StatusNotFound)
+			return
+		}
+		if repo.Readme == "" {
+			writeJSON(w, map[string]any{"html": "", "markdown": "", "modified": 0})
 			return
 		}
 		text, modified, err := readForEdit(repo.Readme)
@@ -92,11 +96,17 @@ func registerAPI(mux *http.ServeMux) {
 			return
 		}
 		repo, ok := index.get(body.Repo)
-		if !ok || repo.Readme == "" {
-			http.Error(w, "repo desconocido o sin README", http.StatusNotFound)
+		if !ok {
+			http.Error(w, "repo desconocido", http.StatusNotFound)
 			return
 		}
-		modified, err := saveReadme(repo.Readme, body.Markdown, body.Expected)
+		var modified int64
+		var err error
+		if repo.Readme == "" {
+			repo.Readme, modified, err = createReadme(repo.Path, body.Markdown)
+		} else {
+			modified, err = saveReadme(repo.Readme, body.Markdown, body.Expected)
+		}
 		if errors.Is(err, errConflict) {
 			writeError(w, http.StatusConflict, err)
 			return
@@ -105,7 +115,8 @@ func registerAPI(mux *http.ServeMux) {
 			writeError(w, http.StatusInternalServerError, err)
 			return
 		}
-		writeJSON(w, map[string]int64{"modified": modified})
+		index.update(repo.Path)
+		writeJSON(w, map[string]any{"modified": modified, "readme": repo.Readme})
 	})
 
 	// Imágenes locales del repo, para las rutas relativas del README.
@@ -144,13 +155,99 @@ func registerAPI(mux *http.ServeMux) {
 		_, _ = w.Write([]byte(highlightCSS))
 	})
 
+	// El catálogo: primero las del usuario. Con ?repo= vienen completadas con
+	// los datos de ese repo.
 	mux.HandleFunc("GET /api/templates", func(w http.ResponseWriter, r *http.Request) {
-		ts, err := builtinTemplates()
+		builtin, err := builtinTemplates()
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, err)
 			return
 		}
+		ts := append(ownTemplates(), builtin...)
+		if repo, ok := index.get(r.URL.Query().Get("repo")); ok {
+			f := readFacts(repo)
+			for i := range ts {
+				ts[i].Body = f.fill(ts[i].Body, ts[i].Lang)
+			}
+		}
 		writeJSON(w, ts)
+	})
+
+	mux.HandleFunc("POST /api/templates", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Repo, Title, Lang, Markdown string }
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		repo, ok := index.get(body.Repo)
+		if !ok {
+			http.Error(w, "repo desconocido", http.StatusNotFound)
+			return
+		}
+		t, err := saveOwnTemplate(body.Title, body.Lang, body.Markdown, readFacts(repo))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
+		writeJSON(w, t)
+	})
+
+	// Lo que ayuda a escribir este README: bloques, plantilla sugerida e ideas.
+	mux.HandleFunc("POST /api/assist", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Repo, Markdown, Lang string }
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		repo, ok := index.get(body.Repo)
+		if !ok {
+			http.Error(w, "repo desconocido", http.StatusNotFound)
+			return
+		}
+		f := readFacts(repo)
+		blocks, err := blocksFor(body.Lang, f)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+		writeJSON(w, map[string]any{
+			"name": f.Name, "description": f.Description, "suggested": f.Kind,
+			"blocks": blocks, "ideas": ideasFor(f, body.Markdown),
+		})
+	})
+
+	mux.HandleFunc("POST /api/banner", func(w http.ResponseWriter, r *http.Request) {
+		var body Banner
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		svg, err := body.svg()
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
+		writeJSON(w, map[string]string{"svg": svg})
+	})
+
+	// Escribe el banner en el repo. El frontend solo lo llama con el botón que
+	// dice dónde se va a guardar (regla 3).
+	mux.HandleFunc("POST /api/banner/save", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Repo   string
+			Banner Banner
+		}
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		repo, ok := index.get(body.Repo)
+		if !ok {
+			http.Error(w, "repo desconocido", http.StatusNotFound)
+			return
+		}
+		path, err := saveBanner(repo, body.Banner)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
+		writeJSON(w, map[string]string{"path": path})
 	})
 
 	// Abre un enlace externo en el navegador del sistema. Solo http(s).

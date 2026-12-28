@@ -3,7 +3,7 @@
   import { scale } from "svelte/transition";
   import { fetchTemplates, type Repo, type Template } from "../lib/api";
 
-  let { missing, onMenu }: { missing: Repo[]; onMenu: () => void } = $props();
+  let { missing, onMenu, onCreate }: { missing: Repo[]; onMenu: () => void; onCreate: (repo: Repo) => void } = $props();
 
   let tab = $state<"catalog" | "missing">("catalog");
   let lang = $state<"es" | "en">("es");
@@ -46,7 +46,7 @@
     {:else if tab === "catalog"}
       <div class="catalog">
         <div class="cards">
-          {#each shown as t (t.name)}
+          {#each shown as t (`${t.own}/${t.name}`)}
             <button class="card" class:selected={t.name === selected} onclick={() => (selected = t.name)}>
               <strong>{t.title}</strong>
               <span>{t.description}</span>
@@ -56,7 +56,7 @@
         <div class="preview">
           {#if current}
             <h2>{current.title}</h2>
-            <p class="sections">{current.sections.join(" · ")}</p>
+            <p class="sections">{(current.sections ?? []).join(", ")}</p>
             <pre>{current.body}</pre>
           {:else}
             <p class="hint">Elige una plantilla para ver su contenido.</p>
@@ -73,7 +73,7 @@
               <strong>{repo.name}</strong>
               <span>{repo.path}</span>
             </div>
-            <button disabled title="Pronto">Crear README</button>
+            <button onclick={() => onCreate(repo)}>Crear README</button>
           </li>
         {/each}
       </ul>
@@ -264,8 +264,8 @@
     font-weight: 700;
   }
 
-  .missing button:disabled {
-    opacity: 0.5;
+  .missing button:hover {
+    border-color: var(--accent);
   }
 
   footer {

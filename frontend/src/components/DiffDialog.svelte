@@ -71,6 +71,7 @@
     inset: 0;
     z-index: 20;
     display: grid;
+    grid-template-rows: minmax(0, 1fr); /* sin esto, un README largo empuja los botones fuera */
     place-items: center;
     padding: 32px;
     background: rgba(60, 66, 74, 0.35);

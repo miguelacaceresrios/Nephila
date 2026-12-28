@@ -46,6 +46,15 @@ func (ix *repoIndex) get(path string) (Repo, bool) {
 	return r, ok
 }
 
+// update vuelve a mirar un solo repo, después de guardar.
+func (ix *repoIndex) update(path string) {
+	ix.mu.Lock()
+	defer ix.mu.Unlock()
+	if r, ok := ix.byPath[path]; ok {
+		ix.byPath[path] = refreshRepo(r)
+	}
+}
+
 // refresh revisa el README de cada repo conocido (sin escanear carpetas) y
 // devuelve la lista actualizada.
 func (ix *repoIndex) refresh() []Repo {
