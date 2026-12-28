@@ -6,7 +6,7 @@
  
 La interfaz se inspira en el menú de canales de la Wii: cada repositorio es un **canal** dentro de una cuadrícula. Entras a un canal y estás editando su README.
  
-> **Estado:** en diseño. Todavía no hay nada funcional; este documento describe lo que se va a construir.
+> **Estado:** en desarrollo. Ya funcionan el menú de canales, el editor con vista previa, la revisión con arreglos automáticos y el diff antes de guardar. Faltan los bloques, las plantillas propias y el primer release.
  
 ---
  
@@ -14,7 +14,7 @@ La interfaz se inspira en el menú de canales de la Wii: cada repositorio es un 
  
 - [Por qué](#por-qué)
 - [Cómo funciona](#cómo-funciona)
-- [Funciones planeadas](#funciones-planeadas)
+- [Funciones](#funciones)
 - [Qué no es](#qué-no-es)
 - [Stack](#stack)
 - [Roadmap](#roadmap)
@@ -33,7 +33,7 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
 3. **Revisión.** Un panel lateral lista los problemas que se detectaron. Para cada uno puedes saltar a la línea donde está o aplicar el arreglo automático.
 4. **Guardar.** Antes de escribir al disco ves un diff de los cambios. Nephila no toca nada sin que lo confirmes.
  
-## Funciones planeadas
+## Funciones
  
 ### Navegación
 - Cuadrícula de canales con paginación lateral (las flechas de la Wii)
@@ -66,7 +66,7 @@ Los READMEs se degradan. Con el tiempo aparecen links rotos, imágenes con rutas
 ## Qué no es
  
 - No es un editor de Markdown de propósito general. Solo abre archivos `README.md`.
-- No hace commits ni push. Para eso está [Apus](#).
+- No hace commits ni push. Para eso está [Apus](https://github.com/miguelacaceresrios/apus-affinis).
 - No sube nada a ningún servicio. Todo pasa en local.
  
 ## Stack
